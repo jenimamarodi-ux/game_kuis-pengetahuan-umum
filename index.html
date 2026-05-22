@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Pengetahuan Umum - Asah Otak</title>
+    <!-- Tailwind CSS for modern utility-first styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons for high-quality scalable vector icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        /* Custom animations for fluid transitions and game dynamics */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 3s ease-in-out infinite;
+        }
+        /* Shake effect for wrong answers */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        /* Custom scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-tr from-slate-950 via-indigo-950 to-slate-900 selection:bg-indigo-500 selection:text-white">
+
+    <!-- Main App Container -->
+    <main class="flex-grow flex items-center justify-center p-4 md:p-8">
+        <div class="w-full max-w-4xl bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 rounded-3xl shadow-2xl p-6 md:p-8 relative overflow-hidden transition-all duration-300">
+            <!-- Background glow nodes for premium look -->
+            <div class="absolute -top-40 -left-40 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Header Panel -->
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-800/60 relative z-10">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-indigo-600/20 text-indigo-400 rounded-xl border border-indigo-500/30">
+                        <i data-lucide="brain-circuit" class="w-6 h-6 animate-pulse-soft"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-extrabold bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Cerdas Cermat</h1>
+                        <p class="text-xs text-slate-400 hidden sm:block">Uji wawasan & asah intelektualmu di sini</p>
+                    </div>
+                </div>
+                <!-- Dynamic Stats (Sound toggler & info) -->
+                <div class="flex items-center gap-2">
+                    <button id="btn-sound" onclick="toggleSound()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-indigo-400 rounded-xl transition duration-200 border border-slate-700/50" title="Matikan/Nyalakan Suara">
+                        <i data-lucide="volume-2" id="icon-sound" class="w-5 h-5"></i>
+                    </button>
+                    <button id="btn-info" onclick="showInfoModal()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-indigo-400 rounded-xl transition duration-200 border border-slate-700/50">
+                        <i data-lucide="info" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SCREEN 1: LANDING SCREEN -->
+            <div id="screen-landing" class="space-y-8 relative z-10">
+                <div class="text-center py-8 space-y-4">
+                    <div class="inline-block animate-float mb-2">
+                        <div class="p-6 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl shadow-lg shadow-indigo-500/20">
+                            <i data-lucide="graduation-cap" class="w-16 h-16 text-white"></i>
+                        </div>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Kuis Pengetahuan Umum</h2>
+                    <p class="text-slate-400 max-w-lg mx-auto text-sm md:text-base">
+                        Tingkatkan wawasan, uji pengetahuan dasar, dan bersainglah dengan ribuan pelajar di seluruh Indonesia lewat tantangan kuis adaptif!
+                    </p>
+                </div>
+
+                <!-- Features Highlight Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
+                    <div class="bg-slate-800/40 p-4 rounded-2xl border border-slate-700/40 flex items-center gap-3">
+                        <div class="p-2 bg-indigo-500/10 text-indigo-400 rounded-lg"><i data-lucide="library" class="w-5 h-5"></i></div>
+                        <div>
+                            <h3 class="font-bold text-sm">5 Kategori Ilmu</h3>
+                            <p class="text-xs text-slate-400">IPA, IPS, Bahasa, Budaya, Math</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800/40 p-4 rounded-2xl border border-slate-700/40 flex items-center gap-3">
+                        <div class="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg"><i data-lucide="sliders" class="w-5 h-5"></i></div>
+                        <div>
+                            <h3 class="font-bold text-sm">Dual Mode Kuis</h3>
+                            <p class="text-xs text-slate-400">Latihan atau Simulasi Ujian</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800/40 p-4 rounded-2xl border border-slate-700/40 flex items-center gap-3">
+                        <div class="p-2 bg-amber-500/10 text-amber-400 rounded-lg"><i data-lucide="trophy" class="w-5 h-5"></i></div>
+                        <div>
+                            <h3 class="font-bold text-sm">Papan Peringkat</h3>
+                            <p class="text-xs text-slate-400">Kompetisi skor nasional</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
+                    <button onclick="changeScreen('setup')" class="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:to-pink-600 font-bold rounded-2xl text-white shadow-lg shadow-indigo-500/20 transform hover:-translate-y-1 transition duration-200 flex items-center justify-center gap-2">
+                        <i data-lucide="play" class="w-5 h-5"></i> Mulai Bermain
+                    </button>
+                    <button onclick="openLeaderboard()" class="w-full sm:w-auto px-8 py-4 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-bold rounded-2xl border border-slate-700 transition duration-200 flex items-center justify-center gap-2">
+                        <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i> Lihat Leaderboard
+                    </button>
+                </div>
+            </div>
+
+            <!-- SCREEN 2: GAME SETUP SCREEN -->
+            <div id="screen-setup" class="hidden space-y-6 relative z-10">
+                <div class="space-y-2">
+                    <h2 class="text-2xl font-bold flex items-center gap-2 text-indigo-400">
+                        <i data-lucide="settings" class="w-6 h-6"></i> Konfigurasi Kuis
+                    </h2>
+                    <p class="text-sm text-slate-400">Pilih mode kuis dan kategori soal yang ingin kamu kuasai hari ini.</p>
+                </div>
+
+                <!-- Mode Selection -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Practice Mode Card -->
+                    <label class="cursor-pointer group relative block">
+                        <input type="radio" name="quiz_mode" value="latihan" checked class="sr-only peer">
+                        <div class="p-5 rounded-2xl bg-slate-800/40 border border-slate-700/60 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 peer-checked:ring-2 peer-checked:ring-indigo-500/40 group-hover:bg-slate-800/80 transition duration-200 h-full flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start">
+                                    <span class="p-2 bg-indigo-500/10 text-indigo-400 rounded-xl group-hover:scale-110 transition duration-200">
+                                        <i data-lucide="book-open" class="w-6 h-6"></i>
+                                    </span>
+                                    <span class="text-xs px-2.5 py-1 bg-indigo-500/20 text-indigo-300 rounded-full font-semibold">Rileks</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-white group-hover:text-indigo-300 transition">Mode Latihan</h3>
+                                <p class="text-xs text-slate-400 leading-relaxed">
+                                    Cocok untuk belajar mandiri. Tidak ada timer ketat, jawaban langsung diverifikasi, lengkap dengan penjelasan ilmiah/historis terperinci di setiap akhir soal.
+                                </p>
+                            </div>
+                        </div>
+                    </label>
+
+                    <!-- Exam Mode Card -->
+                    <label class="cursor-pointer group relative block">
+                        <input type="radio" name="quiz_mode" value="ujian" class="sr-only peer">
+                        <div class="p-5 rounded-2xl bg-slate-800/40 border border-slate-700/60 peer-checked:border-rose-500 peer-checked:bg-rose-500/10 peer-checked:ring-2 peer-checked:ring-rose-500/40 group-hover:bg-slate-800/80 transition duration-200 h-full flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-start">
+                                    <span class="p-2 bg-rose-500/10 text-rose-400 rounded-xl group-hover:scale-110 transition duration-200">
+                                        <i data-lucide="timer" class="w-6 h-6"></i>
+                                    </span>
+                                    <span class="text-xs px-2.5 py-1 bg-rose-500/20 text-rose-300 rounded-full font-semibold">Tantangan</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-white group-hover:text-rose-300 transition">Mode Ujian</h3>
+                                <p class="text-xs text-slate-400 leading-relaxed">
+                                    Simulasi ujian asli. Dibatasi timer per soal (15 detik), tanpa penjelasan instan, dan skor akhir dapat diunggah ke Leaderboard Nasional jika performamu mengagumkan!
+                                </p>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Category Selector -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-slate-200 text-sm flex items-center gap-2">
+                            <i data-lucide="tag" class="w-4 h-4 text-purple-400"></i> Pilih Kategori Soal:
+                        </h3>
+                        <button onclick="toggleAllCategories(true)" class="text-xs text-indigo-400 hover:text-indigo-300 hover:underline">Pilih Semua</button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="categories-grid">
+                        <!-- Dynamic categories checkboxes populated via JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="flex gap-4 pt-4 border-t border-slate-800/60">
+                    <button onclick="changeScreen('landing')" class="w-1/2 py-3.5 bg-slate-800 hover:bg-slate-700 font-bold rounded-xl transition flex items-center justify-center gap-2">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i> Kembali
+                    </button>
+                    <button onclick="startQuiz()" class="w-1/2 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 font-bold rounded-xl text-white shadow-lg shadow-emerald-500/10 transition flex items-center justify-center gap-2">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i> Mulai Kuis
+                    </button>
+                </div>
+            </div>
+
+            <!-- SCREEN 3: GAMEPLAY SCREEN -->
+            <div id="screen-game" class="hidden space-y-6 relative z-10">
+                <!-- Heads Up Display (HUD) -->
+                <div class="flex flex-wrap items-center justify-between gap-4 p-4 bg-slate-800/50 border border-slate-700/40 rounded-2xl">
+                    <div class="flex items-center gap-3">
+                        <div id="category-badge" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 font-semibold text-xs flex items-center gap-1.5">
+                            <!-- Populated dynamically -->
+                        </div>
+                        <div id="combo-badge" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs animate-bounce">
+                            🔥 <span id="combo-count">0</span> COMBO
+                        </div>
+                    </div>
+                    <!-- Question Tracker -->
+                    <div class="flex items-center gap-4 text-xs md:text-sm">
+                        <div class="flex items-center gap-1.5 text-slate-300">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                            Skor: <span id="hud-score" class="font-bold text-white">0</span>
+                        </div>
+                        <div class="text-slate-400">|</div>
+                        <div class="text-slate-300">
+                            Soal: <span id="hud-index" class="font-bold text-white">1</span>/<span id="hud-total" class="font-bold text-slate-400">10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Timer Bar (Visible in Exam mode) -->
+                <div id="timer-container" class="space-y-1">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-rose-400"></i> Sisa Waktu Soal Ini</span>
+                        <span id="timer-text" class="font-bold text-rose-400">15 dtk</span>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-slate-700/40">
+                        <div id="timer-bar" class="bg-gradient-to-r from-rose-500 to-amber-500 h-full w-full transition-all duration-1000 ease-linear"></div>
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="space-y-4">
+                    <h3 id="question-text" class="text-lg md:text-xl font-bold leading-relaxed text-white">
+                        Memuat pertanyaan...
+                    </h3>
+                </div>
+
+                <!-- Options Grid -->
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Dynamic option buttons populated here -->
+                </div>
+
+                <!-- Interactive Explanation Panel (Mode Latihan) -->
+                <div id="explanation-panel" class="hidden p-5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 space-y-2 transform transition-all duration-300 scale-95 opacity-0">
+                    <div class="flex items-center gap-2 text-indigo-400 font-bold text-sm">
+                        <i data-lucide="message-square-text" class="w-5 h-5"></i>
+                        Penjelasan Edukatif:
+                    </div>
+                    <p id="explanation-text" class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                        -
+                    </p>
+                    <button id="btn-next-question" onclick="nextQuestion()" class="mt-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold text-xs transition flex items-center gap-1.5 ml-auto text-white">
+                        Lanjut <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SCREEN 4: RESULTS SCREEN -->
+            <div id="screen-results" class="hidden space-y-8 relative z-10">
+                <div class="text-center space-y-3">
+                    <div class="inline-block p-4 bg-amber-500/10 text-amber-400 rounded-3xl border border-amber-500/20 mb-2 animate-bounce">
+                        <i data-lucide="award" class="w-16 h-16"></i>
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-white">Kuis Selesai!</h2>
+                    <p class="text-slate-400 text-sm max-w-md mx-auto">Selamat! Kamu telah menyelesaikan petualangan kuis ini. Berikut adalah rangkuman performamu:</p>
+                </div>
+
+                <!-- Stats Summary Matrix -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto">
+                    <div class="bg-slate-800/40 p-4 rounded-2xl border border-slate-700/40 text-center space-y-1">
+                        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Total Skor</span>
+                        <div id="result-score" class="text-2xl md:text-3xl font-extrabold text-indigo-400">0</div>
+                    </div>
+                    <div class="bg-slate-800/40 p-4 rounded-2xl border border-slate-700/40 text-center space-y-1">
+                        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Benar / Salah</span>
+                        <div id="result-ratio" class="text-2xl md:text-3xl font-extrabold text-emerald-400">0 / 0</div>
+                    </div>
+                    <div class="bg-slate-800/40 p-4 rounded-2xl border border-slate-700/40 text-center space-y-1">
+                        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Akurasi</span>
+                        <div id="result-accuracy" class="text-2xl md:text-3xl font-extrabold text-purple-400">0%</div>
+                    </div>
+                    <div class="bg-slate-800/40 p-4 rounded-2xl border border-slate-700/40 text-center space-y-1">
+                        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Waktu Rata-rata</span>
+                        <div id="result-time" class="text-2xl md:text-3xl font-extrabold text-pink-400">0s</div>
+                    </div>
+                </div>
+
+                <!-- Leaderboard Submission Block (Exam Mode Only) -->
+                <div id="submission-card" class="hidden max-w-md mx-auto bg-slate-800/50 p-6 rounded-2xl border border-slate-700/50 space-y-4">
+                    <div class="space-y-1 text-center sm:text-left">
+                        <h3 class="font-bold text-white flex items-center justify-center sm:justify-start gap-2">
+                            <i data-lucide="upload-cloud" class="w-5 h-5 text-indigo-400"></i> Kirim Skor ke Leaderboard
+                        </h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Berkompetisilah di papan skor global dengan mencatat pencapaian tertinggimu hari ini!</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="player-name" placeholder="Masukkan nama panggilanmu..." maxlength="15" class="w-full bg-slate-900 border border-slate-700 hover:border-slate-600 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-slate-200 px-4 py-2.5 rounded-xl text-sm focus:outline-none transition">
+                        <button id="btn-submit-score" onclick="submitScore()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-sm transition flex items-center gap-1.5 shrink-0">
+                            Kirim <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p id="submission-status" class="text-xs text-center font-medium hidden"></p>
+                </div>
+
+                <!-- Navigation Options -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
+                    <button onclick="changeScreen('setup')" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 font-bold rounded-xl text-white transition flex items-center justify-center gap-2">
+                        <i data-lucide="rotate-ccw" class="w-5 h-5"></i> Ulangi Kuis
+                    </button>
+                    <button onclick="openLeaderboard()" class="w-full sm:w-auto px-8 py-3.5 bg-slate-800 hover:bg-slate-700 font-bold rounded-xl text-slate-200 hover:text-white border border-slate-700 transition flex items-center justify-center gap-2">
+                        <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i> Lihat Klasemen
+                    </button>
+                </div>
+            </div>
+
+            <!-- SCREEN 5: LEADERBOARD SCREEN -->
+            <div id="screen-leaderboard" class="hidden space-y-6 relative z-10">
+                <div class="flex items-center justify-between">
+                    <div class="space-y-1">
+                        <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="crown" class="w-6 h-6 text-amber-400"></i> Papan Skor Global
+                        </h2>
+                        <p class="text-xs text-slate-400">Daftar jawara kuis dengan nilai tertinggi tingkat nasional.</p>
+                    </div>
+                    <button onclick="fetchLeaderboard()" class="p-2 bg-slate-800 hover:bg-slate-700 text-indigo-400 rounded-xl transition" title="Refresh data">
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Leaderboard List -->
+                <div class="bg-slate-800/30 rounded-2xl border border-slate-800 overflow-hidden">
+                    <div class="grid grid-cols-12 gap-2 p-3 bg-slate-800/80 border-b border-slate-700 text-xs font-bold uppercase tracking-wider text-slate-400">
+                        <div class="col-span-2 text-center">Peringkat</div>
+                        <div class="col-span-5">Pemain</div>
+                        <div class="col-span-3 text-right">Skor</div>
+                        <div class="col-span-2 text-right">Akurasi</div>
+                    </div>
+                    <div id="leaderboard-container" class="divide-y divide-slate-800/50 max-h-96 overflow-y-auto">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Navigation Options -->
+                <div class="flex justify-center pt-4">
+                    <button onclick="changeScreen('landing')" class="px-8 py-3 bg-slate-800 hover:bg-slate-700 font-bold rounded-xl transition flex items-center gap-2 text-sm text-slate-200 hover:text-white">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i> Kembali ke Menu Utama
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="py-4 text-center text-xs text-slate-500 border-t border-slate-900 bg-slate-950/40 relative z-10">
+        <p>&copy; 2026 Game Kuis Pengetahuan Umum. Semua Hak Dilindungi. Dirancang untuk Edukasi & Pengayaan Wawasan.</p>
+    </footer>
+
+    <!-- Info Modals -->
+    <div id="info-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50 transition-all duration-300 opacity-0 scale-95">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-md p-6 rounded-3xl space-y-4 shadow-2xl relative">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
+                <i data-lucide="help-circle" class="text-indigo-400 w-5 h-5"></i> Panduan & Skor Kuis
+            </h3>
+            <div class="space-y-3 text-xs md:text-sm text-slate-300 leading-relaxed">
+                <p><strong>1. Kategori:</strong> Soal didistribusikan merata di antara kategori yang kamu pilih (IPA, IPS, Bahasa, Budaya, Matematika).</p>
+                <p><strong>2. Mode Latihan:</strong> Bagus untuk mengulas teori karena menyediakan penjelasan mendalam di tiap soal tanpa tenggat waktu.</p>
+                <p><strong>3. Mode Ujian:</strong> Menggunakan waktu 15 detik/soal. Semakin cepat menjawab, bonus kecepatanmu semakin besar.</p>
+                <p><strong>4. Sistem Combo:</strong> Pertahankan streak jawaban benar tanpa salah untuk melipatgandakan multiplier poin combo!</p>
+            </div>
+            <button onclick="closeInfoModal()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 font-bold rounded-xl text-sm transition mt-2">
+                Tutup Panduan
+            </button>
+        </div>
+    </div>
+
+    <!-- Import Firebase Modules as described in system instructions -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase configuration logic with local fallbacks if env is undefined
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'kuis-pengetahuan-umum-2026';
+        let db = null;
+        let auth = null;
+        let isFirebaseActive = false;
+
+        if (typeof __firebase_config !== 'undefined') {
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                isFirebaseActive = true;
+                
+                // Rule 3: Auth Before Queries
+                const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                if (token) {
+                    await signInWithCustomToken(auth, token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.warn("Koneksi cloud database offline, menggunakan local storage untuk leaderboard.", err);
+                isFirebaseActive = false;
+            }
+        }
+
+        window.db = db;
+        window.auth = auth;
+        window.isFirebaseActive = isFirebaseActive;
+        window.appId = appId;
+    </script>
+
+    <script>
+        // Core Question Database across 5 major intellectual spheres
+        const questionBank = {
+            ipa: [
+                { q: "Apa nama planet terdekat dari Matahari?", o: ["Venus", "Merkurius", "Mars", "Bumi"], a: 1, e: "Merkurius adalah planet terkecil sekaligus terdekat dengan Matahari, dengan jarak rata-rata sekitar 58 juta kilometer." },
+                { q: "Proses pembuatan zat makanan pada tumbuhan hijau dengan bantuan cahaya matahari disebut...", o: ["Respirasi", "Transpirasi", "Fotosintesis", "Simbiosis"], a: 2, e: "Fotosintesis adalah reaksi kimia pengubahan air dan karbon dioksida menjadi glukosa dan oksigen dengan klorofil serta cahaya matahari." },
+                { q: "Zat hijau daun pada tumbuhan yang berfungsi menyerap energi matahari adalah...", o: ["Klorofil", "Karoten", "Eritrosit", "Stomata"], a: 0, e: "Klorofil merupakan pigmen hijau yang menangkap radiasi sinar matahari untuk memicu rangkaian reaksi kimia fotosintesis." },
+                { q: "Gaya tarik-menarik yang dialami semua benda menuju pusat bumi dinamakan...", o: ["Gaya Magnet", "Gaya Gesek", "Gaya Gravitasi", "Gaya Pegas"], a: 2, e: "Gaya gravitasi bumi menarik objek bermassa menuju inti planet kita, memunculkan efek berat dan jatuhnya benda ke permukaan." },
+                { q: "Hewan yang mengonsumsi tumbuhan sekaligus daging diklasifikasikan sebagai...", o: ["Herbivora", "Karnivora", "Omnivora", "Detritivora"], a: 2, e: "Omnivora atau pemakan segala memiliki struktur gigi dan sistem pencernaan adaptif untuk mengolah nutrisi nabati dan hewani sekaligus." },
+                { q: "Suhu mendidih air murni pada kondisi tekanan udara laut standar (1 atm) adalah...", o: ["80 °C", "90 °C", "100 °C", "110 °C"], a: 2, e: "Air murni mendidih tepat pada suhu 100 °C atau 212 °F pada tekanan udara atmosfer laut normal." },
+                { q: "Organ berotot manusia yang memompa darah ke seluruh sistem sirkulasi tubuh adalah...", o: ["Paru-paru", "Hati", "Ginjal", "Jantung"], a: 3, e: "Jantung memompa darah beroksigen dari paru-paru ke seluruh jaringan tubuh melalui sistem pembuluh darah arteri." }
+            ],
+            ips: [
+                { q: "Siapakah Presiden pertama Republik Indonesia?", o: ["Ir. Soekarno", "Drs. Moh. Hatta", "Soeharto", "Jenderal Sudirman"], a: 0, e: "Ir. Soekarno dilantik sebagai Presiden pertama Indonesia bersama Mohammad Hatta sebagai Wakil Presiden usai proklamasi kemerdekaan." },
+                { q: "Candi Borobudur yang megah terletak di provinsi...", o: ["Jawa Barat", "Jawa Tengah", "Yogyakarta", "Jawa Timur"], a: 1, e: "Candi bercorak Buddha terbesar di dunia ini secara geografis dan administratif terletak di Kabupaten Magelang, Jawa Tengah." },
+                { q: "Mata uang resmi yang digunakan di negara Kamboja adalah...", o: ["Baht", "Riel", "Dong", "Ringgit"], a: 1, e: "Riel adalah mata uang resmi negara Kamboja sejak tahun 1953 (dan dirilis ulang tahun 1980)." },
+                { q: "Benua dengan daratan terkecil di belahan bumi selatan adalah...", o: ["Eropa", "Australia", "Antartika", "Asia"], a: 1, e: "Benua Australia merupakan benua terkecil di bumi dengan luas wilayah sekitar 7,6 juta kilometer persegi." },
+                { q: "Samudra terluas di dunia yang menutupi sepertiga permukaan bumi adalah...", o: ["Samudra Hindia", "Samudra Pasifik", "Samudra Atlantik", "Samudra Arktik"], a: 1, e: "Samudra Pasifik membentang luas dari utara hingga selatan, memisahkan benua Asia-Australia dengan benua Amerika." },
+                { q: "Organisasi geopolitik negara-negara kawasan Asia Tenggara dinamakan...", o: ["APEC", "OPEC", "ASEAN", "NATO"], a: 2, e: "ASEAN (Association of Southeast Asian Nations) dideklarasikan di Bangkok pada 8 Agustus 1967 oleh lima negara pendiri termasuk Indonesia." },
+                { q: "Benua manakah yang dijuluki sebagai 'Benua Hitam'?", o: ["Afrika", "Amerika", "Eropa", "Asia"], a: 0, e: "Benua Afrika sering dijuluki Benua Hitam, salah satu alasannya karena mayoritas penduduk aslinya berpigmen kulit gelap (ras Negroid)." }
+            ],
+            bahasa: [
+                { q: "Apa antonim (lawan kata) dari kata 'Khas'?", o: ["Spesifik", "Umum", "Unik", "Istimewa"], a: 1, e: "Khas bermakna istimewa atau berciri khusus, maka lawan kata yang tepat adalah 'umum' (universal)." },
+                { q: "Pilihlah penulisan kata depan yang tepat berdasarkan aturan bahasa Indonesia:", o: ["dirumah", "di rumah", "disana", "diantara"], a: 1, e: "Kata depan 'di' yang menunjukkan penunjuk arah, lokasi, atau tempat wajib ditulis terpisah dari kata yang mengikutinya." },
+                { q: "Peribahasa 'Ada udang di balik...' dilanjutkan dengan kata...", o: ["Batu", "Daun", "Air", "Pasir"], a: 0, e: "Peribahasa 'Ada udang di balik batu' merujuk pada maksud tersembunyi yang terselubung di balik suatu tindakan." },
+                { q: "Kalimat berikut yang memenuhi penulisan kata baku menurut KBBI adalah...", o: ["Apotik itu buka 24 jam.", "Ibu membeli obat di apotek.", "Silahkan masuk ke dalam.", "Hari ini cuaca sangat ekstrim."], a: 1, e: "Kata baku yang terdaftar di Kamus Besar Bahasa Indonesia adalah 'Apotek' (bukan apotik), 'Silakan' (bukan silahkan), dan 'Ekstrem' (bukan ekstrim)." },
+                { q: "Kisah Malin Kundang berkisah tentang kedurhakaan seorang anak laki-laki kepada...", o: ["Ayahnya", "Ibunya", "Gurunya", "Istrinya"], a: 1, e: "Cerita rakyat pesisir Sumatra Barat ini menuturkan kutukan ibu kandung yang sakit hati kepada putranya hingga berubah wujud menjadi batu." },
+                { q: "Kata 'menganalisis' berasal dari kata dasar...", o: ["Analisa", "Analisis", "Alis", "Lis"], a: 1, e: "Kata dasar baku dalam bahasa Indonesia adalah 'analisis', sehingga imbuhannya membentuk kata 'menganalisis'." },
+                { q: "Majas yang membandingkan benda mati seolah bertingkah laku layaknya manusia disebut...", o: ["Metafora", "Hiperbola", "Personifikasi", "Aliterasi"], a: 2, e: "Personifikasi mengadopsi sifat kemanusiaan untuk disematkan pada objek atau fenomena mati (misal: 'angin membisik lembut')." }
+            ],
+            budaya: [
+                { q: "Alat musik bambu tradisional Jawa Barat yang dimainkan dengan cara digoyang bernama...", o: ["Sasando", "Kolintang", "Angklung", "Kecapi"], a: 2, e: "Angklung adalah alat musik idiofon khas Sunda yang diakui UNESCO sebagai Karya Agung Warisan Budaya Lisan dan Nonbendawi Manusia." },
+                { q: "Tari Kecak yang kental dengan visualisasi bara api dan cerita Ramayana bersumber dari daerah...", o: ["Sumatra Barat", "Bali", "Yogyakarta", "Sulawesi Selatan"], a: 1, e: "Tari Kecak diciptakan oleh seniman Bali Wayan Limbak bersama pelukis Jerman Walter Spies pada 1930-an terinspirasi ritual keagamaan Sanghyang." },
+                { q: "Rumah adat Toraja yang memiliki kemiripan struktur atap dengan perahu disebut...", o: ["Joglo", "Gadang", "Tongkonan", "Honai"], a: 2, e: "Tongkonan merupakan hunian adat Suku Toraja di Sulawesi Selatan yang ditandai dengan buritan atap melengkung runcing seperti perahu leluhur." },
+                { q: "Senjata tradisional pusaka khas masyarakat adat suku Sunda adalah...", o: ["Keris", "Rencong", "Kujang", "Mandau"], a: 2, e: "Kujang merupakan alat/senjata bersejarah masyarakat Sunda yang melambangkan kemegahan dan kearifan spiritual tanah Pasundan." },
+                { q: "Lagu daerah yang terkenal dengan lirik 'Apuse' berasal dari kepulauan...", o: ["Maluku", "Papua", "NTT", "Sulawesi Tenggara"], a: 1, e: "Apuse adalah lagu rakyat yang mengisahkan perpisahan menyentuh antara seorang cucu dengan kakek/neneknya di dataran Papua." },
+                { q: "Upacara keagamaan pembakaran jenazah umat Hindu di Bali dikenal sebagai...", o: ["Rambu Solo", "Ngaben", "Kasada", "Sekaten"], a: 1, e: "Ngaben merupakan upacara kremasi sakral umat Hindu Bali untuk melepas belenggu jasmaniah dan menyucikan atman (jiwa) leluhur." },
+                { q: "Makanan tradisional 'Gudeg' yang diolah dari buah nangka muda sangat identik dengan kota...", o: ["Bandung", "Solo", "Yogyakarta", "Semarang"], a: 2, e: "Yogyakarta menyandang gelar Kota Gudeg karena hidangan manis gurih kaya bumbu ini lahir dan berkembang lekat dalam kebudayaan kuliner lokalnya." }
+            ],
+            matematika: [
+                { q: "Berapakah nilai hasil dari operasi: 15 + 8 × 2?", o: ["46", "31", "23", "38"], a: 1, e: "Mengikuti hierarki aritmetika (KABATAKU), perkalian dikerjakan terlebih dahulu: 8 × 2 = 16, baru dijumlahkan: 15 + 16 = 31." },
+                { q: "Sebuah segitiga berukuran alas 10 cm dan tinggi 6 cm. Luas segitiga tersebut adalah...", o: ["60 cm²", "30 cm²", "16 cm²", "20 cm²"], a: 1, e: "Rumus luas segitiga = 1/2 × alas × tinggi. Maka L = 1/2 × 10 × 6 = 30 cm²." },
+                { q: "Hitunglah berapakah persentase 25% dari angka 200?", o: ["50", "25", "75", "100"], a: 0, e: "25% dari 200 dihitung melalui perkalian desimal: 0,25 × 200 = 50." },
+                { q: "Jika persamaan matematika x + 7 = 15, berapakah nilai x?", o: ["6", "7", "8", "9"], a: 2, e: "Melalui aljabar dasar, kurangkan kedua ruas dengan angka 7: x = 15 - 7, maka x = 8." },
+                { q: "Berapakah deret bilangan prima pertama setelah angka 10?", o: ["11", "13", "15", "17"], a: 0, e: "Angka 11 adalah bilangan prima terkecil sesudah 10 karena hanya memiliki dua pembagi asli, yaitu 1 dan dirinya sendiri." },
+                { q: "Nilai akar kuadrat (square root) dari angka 144 adalah...", o: ["11", "12", "13", "14"], a: 1, e: "Akar kuadrat dari 144 adalah 12, karena 12 dikalikan dengan dirinya sendiri (12 × 12) menghasilkan nilai 144." },
+                { q: "Berapakah jumlah total seluruh sudut dalam pada bangun datar segitiga apa saja?", o: ["90°", "180°", "270°", "360°"], a: 1, e: "Setiap bangun segitiga (siku-siku, sama kaki, sembarang) secara geometri Euclidian selalu memiliki total jumlah sudut sebesar 180°." }
+            ]
+        };
+
+        // Synthesizing Retro SFX dynamically to bypass any blocked external assets
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                // Resume context if suspended (browser security policies)
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    // Play cheerful ding sound
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'wrong') {
+                    // Play sad slide down buzz
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.linearRampToValueAtTime(80, now + 0.3);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'combo') {
+                    // High pitch rapid ding
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.setValueAtTime(1046.50, now + 0.08);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'click') {
+                    // Subtle dynamic interface click
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'complete') {
+                    // Victory arpeggio
+                    osc.type = 'triangle';
+                    const notes = [261.63, 329.63, 392.00, 523.25];
+                    notes.forEach((freq, idx) => {
+                        const tempOsc = audioCtx.createOscillator();
+                        const tempGain = audioCtx.createGain();
+                        tempOsc.type = 'triangle';
+                        tempOsc.frequency.setValueAtTime(freq, now + (idx * 0.12));
+                        tempGain.gain.setValueAtTime(0.12, now + (idx * 0.12));
+                        tempGain.gain.exponentialRampToValueAtTime(0.01, now + (idx * 0.12) + 0.3);
+                        tempOsc.connect(tempGain);
+                        tempGain.connect(audioCtx.destination);
+                        tempOsc.start(now + (idx * 0.12));
+                        tempOsc.stop(now + (idx * 0.12) + 0.3);
+                    });
+                }
+            } catch (e) {
+                console.error("Audio API error: ", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            if (soundEnabled) {
+                icon.setAttribute('data-lucide', 'volume-2');
+                playSound('click');
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+            }
+            lucide.createIcons();
+        }
+    </script>
+
+    <script>
+        // Primary state parameters
+        let currentScreen = 'landing';
+        let selectedCategories = [];
+        let gameMode = 'latihan'; // 'latihan' or 'ujian'
+        let activeQuestions = [];
+        let currentQuestionIndex = 0;
+        
+        let score = 0;
+        let correctAnswersCount = 0;
+        let wrongAnswersCount = 0;
+        let comboStreak = 0;
+        let maxComboStreak = 0;
+        
+        // Timer managers
+        let examTimer = null;
+        let questionTimeLimit = 15; // 15 seconds per question in exam mode
+        let secondsLeftForQuestion = 15;
+        let timeSpendArray = [];
+        let questionStartTime = 0;
+        
+        // Interaction guards
+        let isQuestionAnswered = false;
+
+        // Populate Category Selection Checkboxes dynamically during startup
+        const categoriesMetadata = [
+            { id: 'ipa', label: 'IPA (Sains)', icon: 'flask-conical', color: 'indigo' },
+            { id: 'ips', label: 'IPS (Sosial)', icon: 'map', color: 'emerald' },
+            { id: 'bahasa', label: 'Bahasa', icon: 'languages', color: 'purple' },
+            { id: 'budaya', label: 'Budaya', icon: 'theater', color: 'pink' },
+            { id: 'matematika', label: 'Matematika', icon: 'binary', color: 'amber' }
+        ];
+
+        function initSetupCategories() {
+            const grid = document.getElementById('categories-grid');
+            grid.innerHTML = '';
+            
+            categoriesMetadata.forEach(cat => {
+                const checked = selectedCategories.includes(cat.id) ? 'checked' : '';
+                grid.innerHTML += `
+                    <label class="cursor-pointer group">
+                        <input type="checkbox" name="setup_categories" value="${cat.id}" ${checked} onchange="updateSelectedCategories()" class="sr-only peer">
+                        <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 peer-checked:ring-2 peer-checked:ring-indigo-500/30 group-hover:bg-slate-800/80 transition duration-150 flex flex-col items-center text-center gap-2">
+                            <span class="p-2.5 bg-slate-700/50 text-slate-300 peer-checked:bg-indigo-500/20 peer-checked:text-indigo-400 rounded-xl transition duration-150">
+                                <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-xs font-bold text-slate-300 peer-checked:text-white">${cat.label}</span>
+                        </div>
+                    </label>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function updateSelectedCategories() {
+            playSound('click');
+            const checkboxes = document.querySelectorAll('input[name="setup_categories"]');
+            selectedCategories = [];
+            checkboxes.forEach(cb => {
+                if (cb.checked) selectedCategories.push(cb.value);
+            });
+        }
+
+        function toggleAllCategories(select) {
+            playSound('click');
+            const checkboxes = document.querySelectorAll('input[name="setup_categories"]');
+            checkboxes.forEach(cb => {
+                cb.checked = select;
+            });
+            updateSelectedCategories();
+        }
+
+        // Screen Coordinator
+        function changeScreen(screenName) {
+            playSound('click');
+            document.querySelectorAll('main > div > div[id^="screen-"]').forEach(el => {
+                el.classList.add('hidden');
+            });
+            
+            const targetScreen = document.getElementById(`screen-${screenName}`);
+            if (targetScreen) {
+                targetScreen.classList.remove('hidden');
+            }
+            currentScreen = screenName;
+        }
+
+        // Modals controller
+        function showInfoModal() {
+            playSound('click');
+            const m = document.getElementById('info-modal');
+            m.classList.remove('hidden');
+            setTimeout(() => {
+                m.classList.remove('opacity-0', 'scale-95');
+                m.classList.add('opacity-100', 'scale-100');
+            }, 10);
+        }
+
+        function closeInfoModal() {
+            playSound('click');
+            const m = document.getElementById('info-modal');
+            m.classList.remove('opacity-100', 'scale-100');
+            m.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                m.classList.add('hidden');
+            }, 250);
+        }
+
+        // Game Engine Starter
+        function startQuiz() {
+            if (selectedCategories.length === 0) {
+                alertBox("Silakan pilih minimal 1 kategori soal terlebih dahulu!");
+                return;
+            }
+
+            playSound('click');
+            
+            // Capture chosen configurations
+            const modeInput = document.querySelector('input[name="quiz_mode"]:checked');
+            gameMode = modeInput ? modeInput.value : 'latihan';
+
+            // Extract questions from chosen clusters
+            let pool = [];
+            selectedCategories.forEach(cat => {
+                if (questionBank[cat]) {
+                    // Clone objects to prevent original mutation and assign origin tag
+                    const list = questionBank[cat].map(q => ({...q, category: cat}));
+                    pool = pool.concat(list);
+                }
+            });
+
+            // Fisher-Yates shuffle formula to ensure randomness
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+
+            // Cap the total game length at 10 items to prevent exhaustion
+            activeQuestions = pool.slice(0, 10);
+            
+            // Set up state variables
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswersCount = 0;
+            wrongAnswersCount = 0;
+            comboStreak = 0;
+            maxComboStreak = 0;
+            timeSpendArray = [];
+
+            // UI Initial State
+            document.getElementById('hud-score').innerText = '0';
+            document.getElementById('hud-total').innerText = activeQuestions.length;
+            document.getElementById('explanation-panel').classList.add('hidden');
+            document.getElementById('combo-badge').classList.add('hidden');
+
+            // Manage visible timer container based on selected game mode
+            const timerContainer = document.getElementById('timer-container');
+            if (gameMode === 'ujian') {
+                timerContainer.classList.remove('hidden');
+            } else {
+                timerContainer.classList.add('hidden');
+            }
+
+            changeScreen('game');
+            loadQuestion();
+        }
+
+        // Load Question Elements to Viewport
+        function loadQuestion() {
+            isQuestionAnswered = false;
+            questionStartTime = Date.now();
+
+            const question = activeQuestions[currentQuestionIndex];
+            
+            // Bind Badge Information
+            const catMeta = categoriesMetadata.find(c => c.id === question.category);
+            const badge = document.getElementById('category-badge');
+            badge.className = `px-3 py-1.5 rounded-xl bg-${catMeta.color}-500/10 border border-${catMeta.color}-500/20 text-${catMeta.color}-400 font-semibold text-xs flex items-center gap-1.5`;
+            badge.innerHTML = `<i data-lucide="${catMeta.icon}" class="w-4 h-4"></i> ${catMeta.label.toUpperCase()}`;
+
+            document.getElementById('hud-index').innerText = currentQuestionIndex + 1;
+            document.getElementById('question-text').innerText = question.q;
+
+            // Generate options elements
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            question.o.forEach((opt, idx) => {
+                container.innerHTML += `
+                    <button onclick="selectOption(${idx})" id="opt-btn-${idx}" class="w-full text-left p-5 bg-slate-800/40 hover:bg-slate-800 border border-slate-700/60 hover:border-slate-600 rounded-2xl font-medium transition duration-200 flex items-center justify-between text-slate-200 group focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                        <span class="flex items-center gap-4">
+                            <span class="w-8 h-8 rounded-xl bg-slate-700/50 text-slate-300 font-bold flex items-center justify-center text-sm group-hover:bg-indigo-500 group-hover:text-white transition duration-200">${String.fromCharCode(65 + idx)}</span>
+                            <span class="text-xs md:text-sm leading-relaxed">${opt}</span>
+                        </span>
+                        <span id="opt-marker-${idx}" class="w-6 h-6 rounded-full border border-slate-700 flex items-center justify-center shrink-0"></span>
+                    </button>
+                `;
+            });
+
+            // Re-render Lucide icons dynamically to fetch new injected badges
+            lucide.createIcons();
+
+            // Set up Exam Mode Timer
+            if (gameMode === 'ujian') {
+                secondsLeftForQuestion = questionTimeLimit;
+                updateTimerDisplay();
+                
+                // Clear any leftover interval triggers
+                if (examTimer) clearInterval(examTimer);
+                
+                examTimer = setInterval(() => {
+                    secondsLeftForQuestion--;
+                    updateTimerDisplay();
+                    
+                    if (secondsLeftForQuestion <= 0) {
+                        clearInterval(examTimer);
+                        handleTimeOut();
+                    }
+                }, 1000);
+            }
+        }
+
+        function updateTimerDisplay() {
+            const bar = document.getElementById('timer-bar');
+            const txt = document.getElementById('timer-text');
+            const percent = (secondsLeftForQuestion / questionTimeLimit) * 100;
+            
+            bar.style.width = `${percent}%`;
+            txt.innerText = `${secondsLeftForQuestion} dtk`;
+
+            // Style bar based on urgency to stimulate quick reaction
+            if (secondsLeftForQuestion <= 5) {
+                bar.className = 'bg-gradient-to-r from-rose-600 to-red-500 h-full transition-all duration-1000 ease-linear';
+                txt.className = 'font-bold text-rose-500 animate-pulse';
+            } else {
+                bar.className = 'bg-gradient-to-r from-indigo-500 to-purple-500 h-full transition-all duration-1000 ease-linear';
+                txt.className = 'font-bold text-indigo-400';
+            }
+        }
+
+        function handleTimeOut() {
+            // Automatically select negative index to trigger wrong feedback
+            selectOption(-1);
+        }
+
+        function selectOption(index) {
+            if (isQuestionAnswered) return;
+            isQuestionAnswered = true;
+
+            // Stop timer instantly in Ujian Mode
+            if (gameMode === 'ujian' && examTimer) {
+                clearInterval(examTimer);
+            }
+
+            // Track time spent
+            const elapsed = Math.round((Date.now() - questionStartTime) / 1000);
+            timeSpendArray.push(elapsed);
+
+            const question = activeQuestions[currentQuestionIndex];
+            const isCorrect = (index === question.a);
+
+            // Access correct elements
+            const correctBtn = document.getElementById(`opt-btn-${question.a}`);
+            const correctMarker = document.getElementById(`opt-marker-${question.a}`);
+
+            if (isCorrect) {
+                playSound('correct');
+                correctAnswersCount++;
+                comboStreak++;
+                if (comboStreak > maxComboStreak) {
+                    maxComboStreak = comboStreak;
+                }
+
+                // Visual upgrade to correct button
+                correctBtn.className = "w-full text-left p-5 bg-emerald-500/10 border-2 border-emerald-500 rounded-2xl font-bold transition duration-200 flex items-center justify-between text-emerald-300";
+                correctMarker.className = "w-6 h-6 rounded-full bg-emerald-500 border border-emerald-400 flex items-center justify-center shrink-0 text-slate-900";
+                correctMarker.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-white"></i>`;
+
+                // Calculate Score Formula (Modes differences apply)
+                let addedScore = 100; // Base score
+                
+                // Add speed bonus for exam mode
+                if (gameMode === 'ujian') {
+                    const speedBonus = secondsLeftForQuestion * 5;
+                    addedScore += speedBonus;
+                }
+
+                // Add combo multiplier points
+                if (comboStreak > 1) {
+                    const multiplierBonus = (comboStreak - 1) * 10;
+                    addedScore += multiplierBonus;
+                    
+                    // Show fire combo badge
+                    const badge = document.getElementById('combo-badge');
+                    document.getElementById('combo-count').innerText = comboStreak;
+                    badge.classList.remove('hidden');
+                    playSound('combo');
+                }
+
+                score += addedScore;
+                document.getElementById('hud-score').innerText = score;
+
+            } else {
+                playSound('wrong');
+                wrongAnswersCount++;
+                comboStreak = 0; // Reset streak
+
+                // Hide combo badge on mistake
+                document.getElementById('combo-badge').classList.add('hidden');
+
+                // Colorize selected wrong answer button
+                if (index !== -1) {
+                    const wrongBtn = document.getElementById(`opt-btn-${index}`);
+                    const wrongMarker = document.getElementById(`opt-marker-${index}`);
+                    wrongBtn.className = "w-full text-left p-5 bg-rose-500/10 border-2 border-rose-500 rounded-2xl font-bold transition duration-200 flex items-center justify-between text-rose-300 animate-shake";
+                    wrongMarker.className = "w-6 h-6 rounded-full bg-rose-500 border border-rose-400 flex items-center justify-center shrink-0 text-white";
+                    wrongMarker.innerHTML = `<i data-lucide="x" class="w-4 h-4"></i>`;
+                }
+
+                // Still highlight correct option as a pedagogical prompt
+                correctBtn.className = "w-full text-left p-5 bg-emerald-500/10 border border-emerald-500 rounded-2xl font-bold transition duration-200 flex items-center justify-between text-emerald-300";
+                correctMarker.className = "w-6 h-6 rounded-full bg-emerald-500 border border-emerald-400 flex items-center justify-center shrink-0 text-slate-900";
+                correctMarker.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-white"></i>`;
+            }
+
+            // Disable all options buttons to prevent re-clicks
+            for (let i = 0; i < question.o.length; i++) {
+                const btn = document.getElementById(`opt-btn-${i}`);
+                if (btn) btn.disabled = true;
+            }
+
+            lucide.createIcons();
+
+            // Handle screens behavior dependent on game mode
+            if (gameMode === 'latihan') {
+                // Show explanations modal directly in practice mode
+                const panel = document.getElementById('explanation-panel');
+                document.getElementById('explanation-text').innerText = question.e;
+                panel.classList.remove('hidden');
+                setTimeout(() => {
+                    panel.classList.remove('scale-95', 'opacity-0');
+                    panel.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            } else {
+                // Instantly advance question after 1.8 seconds in exam mode
+                setTimeout(() => {
+                    nextQuestion();
+                }, 1800);
+            }
+        }
+
+        function nextQuestion() {
+            // Hide practice mode explanation block
+            const panel = document.getElementById('explanation-panel');
+            panel.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { panel.classList.add('hidden'); }, 150);
+
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < activeQuestions.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        // Complete the session
+        function finishQuiz() {
+            playSound('complete');
+            
+            // Calculate final statistics matrices
+            const totalPlayed = activeQuestions.length;
+            const accuracy = Math.round((correctAnswersCount / totalPlayed) * 100);
+            const totalSecondsSpent = timeSpendArray.reduce((a, b) => a + b, 0);
+            const avgTime = (totalSecondsSpent / totalPlayed).toFixed(1);
+
+            // Populate view values
+            document.getElementById('result-score').innerText = score;
+            document.getElementById('result-ratio').innerText = `${correctAnswersCount} / ${wrongAnswersCount}`;
+            document.getElementById('result-accuracy').innerText = `${accuracy}%`;
+            document.getElementById('result-time').innerText = `${avgTime}s`;
+
+            // Reset Submission Modal State
+            document.getElementById('player-name').value = '';
+            const status = document.getElementById('submission-status');
+            status.classList.add('hidden');
+            
+            const submitBtn = document.getElementById('btn-submit-score');
+            submitBtn.disabled = false;
+
+            // Control display segment relative to mode
+            if (gameMode === 'ujian') {
+                document.getElementById('submission-card').classList.remove('hidden');
+            } else {
+                document.getElementById('submission-card').classList.add('hidden');
+            }
+
+            changeScreen('results');
+        }
+    </script>
+
+    <script type="module">
+        import { doc, setDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase / Local Storage High Score Submission Handler
+        window.submitScore = async function() {
+            const nameInput = document.getElementById('player-name');
+            const name = nameInput.value.trim();
+            const status = document.getElementById('submission-status');
+            const submitBtn = document.getElementById('btn-submit-score');
+
+            if (!name) {
+                alertBox("Silakan ketikkan nama panggilanmu sebelum mengirim!");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            status.className = "text-xs text-center font-medium text-amber-400";
+            status.innerText = "Mengirimkan skormu ke database...";
+            status.classList.remove('hidden');
+
+            const scoreData = {
+                username: name,
+                score: score,
+                accuracy: Math.round((correctAnswersCount / activeQuestions.length) * 100),
+                timestamp: Date.now()
+            };
+
+            if (window.isFirebaseActive && window.db) {
+                try {
+                    // Rule 1: Strict Paths
+                    const leaderboardPath = `artifacts/${window.appId}/public/data/leaderboard`;
+                    const docId = window.auth.currentUser?.uid || crypto.randomUUID();
+                    await setDoc(doc(window.db, leaderboardPath, docId), scoreData);
+                    
+                    status.className = "text-xs text-center font-medium text-emerald-400";
+                    status.innerText = "Yuhuu! Skormu sukses dicatat di cloud database.";
+                    nameInput.value = '';
+                } catch (err) {
+                    console.error("Gagal mengirim ke Cloud: ", err);
+                    saveToLocalLeaderboard(scoreData);
+                    status.className = "text-xs text-center font-medium text-amber-400";
+                    status.innerText = "Database sibuk. Skormu berhasil disimpan di memori lokal!";
+                }
+            } else {
+                saveToLocalLeaderboard(scoreData);
+                status.className = "text-xs text-center font-medium text-emerald-400";
+                status.innerText = "Berhasil disimpan di leaderboard offline (Local Storage).";
+            }
+        };
+
+        // Offline Leaderboard Fallback
+        function saveToLocalLeaderboard(data) {
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem('local_leaderboard')) || [];
+            } catch (e) {
+                list = [];
+            }
+            list.push(data);
+            localStorage.setItem('local_leaderboard', JSON.stringify(list));
+        }
+
+        // Leaderboard Fetching & Compilation
+        window.fetchLeaderboard = async function() {
+            const container = document.getElementById('leaderboard-container');
+            container.innerHTML = `<div class="text-center p-8 text-slate-400 text-xs"><i data-lucide="loader" class="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-400"></i> Menyinkronkan data klasemen...</div>`;
+            lucide.createIcons();
+
+            let records = [];
+
+            if (window.isFirebaseActive && window.db) {
+                try {
+                    // Rule 2: No complex queries! No orderBy or limits, fetch all and sort inside client browser memory
+                    const leaderboardPath = `artifacts/${window.appId}/public/data/leaderboard`;
+                    const snapshot = await getDocs(collection(window.db, leaderboardPath));
+                    
+                    snapshot.forEach(doc => {
+                        records.push(doc.data());
+                    });
+                } catch (err) {
+                    console.error("Gagal fetch dari database, beralih ke local storage.", err);
+                    records = getLocalLeaderboard();
+                }
+            } else {
+                records = getLocalLeaderboard();
+            }
+
+            // Client memory sorting
+            records.sort((a, b) => b.score - a.score);
+            
+            // Slice top 10 as specified
+            const top10 = records.slice(0, 10);
+
+            container.innerHTML = '';
+            if (top10.length === 0) {
+                container.innerHTML = `<div class="text-center p-8 text-slate-400 text-xs"><i data-lucide="meh" class="w-8 h-8 mx-auto mb-2 text-slate-500"></i> Papan klasemen masih kosong. Jadilah jawara pertama!</div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            top10.forEach((player, index) => {
+                let rankBadge = `${index + 1}`;
+                let rankClass = "bg-slate-800 text-slate-300";
+                let rowBgClass = "hover:bg-slate-800/30 transition duration-150";
+
+                if (index === 0) {
+                    rankBadge = "👑";
+                    rankClass = "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40";
+                    rowBgClass = "bg-amber-500/5 hover:bg-amber-500/10 transition duration-150";
+                } else if (index === 1) {
+                    rankBadge = "🥈";
+                    rankClass = "bg-slate-300/20 text-slate-200 ring-1 ring-slate-300/40";
+                } else if (index === 2) {
+                    rankBadge = "🥉";
+                    rankClass = "bg-amber-700/20 text-amber-500 ring-1 ring-amber-700/40";
+                }
+
+                container.innerHTML += `
+                    <div class="grid grid-cols-12 gap-2 p-4 items-center text-xs md:text-sm ${rowBgClass}">
+                        <div class="col-span-2 flex justify-center">
+                            <span class="w-7 h-7 rounded-full font-bold flex items-center justify-center text-xs ${rankClass}">${rankBadge}</span>
+                        </div>
+                        <div class="col-span-5 font-bold text-white truncate">${escapeHTML(player.username)}</div>
+                        <div class="col-span-3 text-right font-extrabold text-indigo-400">${player.score.toLocaleString()}</div>
+                        <div class="col-span-2 text-right font-medium text-slate-400">${player.accuracy}%</div>
+                    </div>
+                `;
+            });
+        };
+
+        function getLocalLeaderboard() {
+            try {
+                return JSON.parse(localStorage.getItem('local_leaderboard')) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        // Defensive sanitize to prevent cross site scripting
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        window.openLeaderboard = function() {
+            changeScreen('leaderboard');
+            window.fetchLeaderboard();
+        };
+    </script>
+
+    <script>
+        // Custom Dialog Interface
+        function alertBox(message) {
+            // Replaces unsafe alert and creates styled visual toasts
+            const box = document.createElement('div');
+            box.className = "fixed top-5 left-1/2 transform -translate-x-1/2 bg-slate-900 border-2 border-indigo-500/40 px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 z-50 text-slate-200 text-sm font-semibold transition-all duration-300 translate-y-[-20px] opacity-0";
+            box.innerHTML = `<i data-lucide="alert-circle" class="text-indigo-400 w-5 h-5 shrink-0"></i> <span>${message}</span>`;
+            
+            document.body.appendChild(box);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                box.className = "fixed top-5 left-1/2 transform -translate-x-1/2 bg-slate-900 border-2 border-indigo-500/40 px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 z-50 text-slate-200 text-sm font-semibold transition-all duration-300 translate-y-0 opacity-100";
+            }, 10);
+
+            setTimeout(() => {
+                box.className = "fixed top-5 left-1/2 transform -translate-x-1/2 bg-slate-900 border-2 border-indigo-500/40 px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 z-50 text-slate-200 text-sm font-semibold transition-all duration-300 translate-y-[-20px] opacity-0";
+                setTimeout(() => box.remove(), 300);
+            }, 3000);
+        }
+
+        // Kickstart procedures upon layout complete loading
+        window.onload = function() {
+            // Select default categories on load (all)
+            selectedCategories = ['ipa', 'ips', 'bahasa', 'budaya', 'matematika'];
+            initSetupCategories();
+            
+            // Create Lucide elements
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
